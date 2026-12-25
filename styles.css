@@ -890,6 +890,96 @@ a.bento-card:hover {
   50% { transform: translateY(-7px) rotateX(2.5deg); }
 }
 
+/* Top Scroll Progress Bar */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0%;
+  z-index: 120;
+  background: linear-gradient(90deg, var(--pink-deep), var(--pink), var(--rose-gold));
+  box-shadow: 0 0 12px rgba(244, 114, 182, 0.7);
+  transition: width 0.08s linear;
+}
+
+/* Ambient Hero Orbs */
+.hero { overflow: hidden; }
+.hero-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  pointer-events: none;
+  opacity: 0.45;
+  z-index: 0;
+}
+.hero-orb-1 {
+  width: 340px;
+  height: 340px;
+  top: -80px;
+  left: -60px;
+  background: radial-gradient(circle, rgba(244, 114, 182, 0.55), transparent 70%);
+  animation: orbDrift 11s ease-in-out infinite alternate;
+}
+.hero-orb-2 {
+  width: 380px;
+  height: 380px;
+  bottom: -110px;
+  right: -60px;
+  background: radial-gradient(circle, rgba(219, 39, 119, 0.5), transparent 70%);
+  animation: orbDrift 14s ease-in-out infinite alternate-reverse;
+}
+.hero-layout { position: relative; z-index: 1; }
+
+@keyframes orbDrift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(35px, 28px, 0) scale(1.12); }
+}
+
+/* Animated Shimmer on Italic Headline & Progress Bar */
+.serif-italic {
+  background: linear-gradient(110deg, var(--pink-soft) 0%, var(--pink) 40%, #ffffff 52%, var(--pink) 65%, var(--pink-soft) 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: textShimmer 5s linear infinite;
+}
+
+@keyframes textShimmer {
+  to { background-position: 220% center; }
+}
+
+.progress-fill {
+  background: linear-gradient(90deg, var(--pink-deep), var(--pink), var(--rose-gold), var(--pink));
+  background-size: 200% auto;
+  animation: textShimmer 3.5s linear infinite;
+}
+
+.pulse-dot {
+  animation: pulseRing 2.2s ease-out infinite;
+}
+
+@keyframes pulseRing {
+  0% { box-shadow: 0 0 0 0 rgba(244, 114, 182, 0.55); }
+  70% { box-shadow: 0 0 0 9px rgba(244, 114, 182, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(244, 114, 182, 0); }
+}
+
+/* Staggered Hero Entrance */
+.hero-main > * {
+  animation: fadeUpIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.hero-main > *:nth-child(1) { animation-delay: 0.05s; }
+.hero-main > *:nth-child(2) { animation-delay: 0.14s; }
+.hero-main > *:nth-child(3) { animation-delay: 0.22s; }
+.hero-main > *:nth-child(4) { animation-delay: 0.3s; }
+.hero-main > *:nth-child(5) { animation-delay: 0.38s; }
+
+@keyframes fadeUpIn {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 .reveal-3d {
   opacity: 0;
   transform: perspective(900px) rotateX(8deg) translateY(22px);

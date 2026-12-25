@@ -300,5 +300,38 @@
       el.classList.add("reveal-3d");
       observer.observe(el);
     });
+
+    // Top Scroll Progress Bar
+    const scrollProgress = document.getElementById("scrollProgress");
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!scrollProgress) return;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0;
+        scrollProgress.style.width = `${pct.toFixed(1)}%`;
+      },
+      { passive: true }
+    );
+
+    // Animated Stat Count-Up
+    document.querySelectorAll(".stat-cell strong").forEach((el) => {
+      const raw = el.textContent.trim();
+      const match = raw.match(/^([\d.]+)(.*)$/);
+      if (!match) return;
+      const target = parseFloat(match[1]);
+      const suffix = match[2];
+      const hasDecimal = match[1].includes(".");
+      const start = performance.now();
+      const duration = 900;
+      function tick(now) {
+        const p = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - p, 3);
+        const val = target * eased;
+        el.textContent = (hasDecimal ? val.toFixed(2) : Math.round(val)) + suffix;
+        if (p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    });
   }
 })();
