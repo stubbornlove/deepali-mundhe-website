@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
@@ -83,16 +83,53 @@
         <!-- Bento Dashboard Cluster -->
         <div class="bento-cluster">
           <div class="bento-card bento-streak">
-            <div class="bento-label">FREE SELF-STUDY HUB</div>
             <div class="streak-head">
-              <strong>60-Day Challenge &amp; MCQs</strong>
-              <span class="badge-green">Open Access</span>
+              <div class="bento-label">UNSCRIPTED SELECTION PATH</div>
+              <span class="badge-green">2026–27 Goal</span>
             </div>
-            <p class="bento-desc">Structured YouTube playlists, Fatman GK/GS MCQ drills &amp; live study-with-me sessions.</p>
-            <div class="progress-track" aria-hidden="true">
-              <div class="progress-fill" style="width: 82%"></div>
-            </div>
-            <div class="bento-foot mono">119+ Videos • 41+ Topic-Wise Quizzes</div>
+            <svg viewBox="0 0 420 185" class="journey-svg" role="img" aria-label="Animated path from Aspirant Loop to Officer Selection">
+              <defs>
+                <linearGradient id="rosePathGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#6b4c70" />
+                  <stop offset="50%" stop-color="#f472b6" />
+                  <stop offset="100%" stop-color="#fbcfe8" />
+                </linearGradient>
+                <filter id="pinkGlow" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur stdDeviation="3.5" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+
+              <!-- Confusion Loop -->
+              <ellipse cx="78" cy="128" rx="52" ry="32" fill="none" stroke="rgba(244,114,182,0.28)" stroke-width="1.8" stroke-dasharray="5 5" class="loop-spin" />
+              <text x="78" y="124" text-anchor="middle" fill="#c4b1c7" font-size="10" font-family="Plus Jakarta Sans">Random PDFs</text>
+              <text x="78" y="138" text-anchor="middle" fill="#c4b1c7" font-size="10" font-family="Plus Jakarta Sans">&amp; Confusion</text>
+
+              <!-- Base Path + Animated Glowing Flow -->
+              <path id="officerCurve" d="M 124 126 C 185 124, 215 62, 316 46" fill="none" stroke="url(#rosePathGrad)" stroke-width="4.5" stroke-linecap="round" filter="url(#pinkGlow)" />
+              <path d="M 124 126 C 185 124, 215 62, 316 46" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-dasharray="10 18" class="path-flow" />
+
+              <!-- Moving Light Pulse Along Path -->
+              <circle r="5" fill="#ffffff" filter="url(#pinkGlow)">
+                <animateMotion dur="3.2s" repeatCount="indefinite" path="M 124 126 C 185 124, 215 62, 316 46" />
+              </circle>
+
+              <!-- Milestones -->
+              <circle cx="178" cy="108" r="6" fill="#f472b6" stroke="#150e1b" stroke-width="2" />
+              <text x="178" y="132" text-anchor="middle" fill="#fdf4f8" font-size="10" font-weight="700" font-family="Plus Jakarta Sans">Booklist</text>
+
+              <circle cx="242" cy="68" r="6" fill="#fbcfe8" stroke="#150e1b" stroke-width="2" />
+              <text x="236" y="50" text-anchor="middle" fill="#fdf4f8" font-size="10" font-weight="700" font-family="Plus Jakarta Sans">41+ MCQs</text>
+
+              <!-- Destination Officer Portal -->
+              <rect x="318" y="16" width="84" height="68" rx="14" fill="rgba(244,114,182,0.14)" stroke="#f472b6" stroke-width="2" filter="url(#pinkGlow)" />
+              <text x="360" y="47" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="800" font-family="Plus Jakarta Sans">OFFICER</text>
+              <text x="360" y="65" text-anchor="middle" fill="#fbcfe8" font-size="9.5" font-weight="700" font-family="JetBrains Mono">SELECTION</text>
+            </svg>
+            <div class="bento-foot mono">60-Day Streak • Zero Overwhelm • Daily Clarity</div>
           </div>
 
           <div class="bento-card bento-stats" id="heroStats">
@@ -307,7 +344,7 @@
     </div>
   </div>
 
-  <script src="config.js?v=3"></script>
-  <script src="app.js?v=3"></script>
+  <script src="config.js?v=4"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

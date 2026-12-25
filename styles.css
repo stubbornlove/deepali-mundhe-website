@@ -400,6 +400,20 @@ a.bento-card:hover {
   color: var(--pink-soft);
 }
 
+.journey-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.path-flow {
+  animation: dashFlow 1.6s linear infinite;
+}
+
+@keyframes dashFlow {
+  to { stroke-dashoffset: -28; }
+}
+
 .bento-stats {
   grid-column: span 2;
   display: grid;
