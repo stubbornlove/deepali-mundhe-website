@@ -2,28 +2,27 @@
   const cfg = window.DM_CONFIG;
   if (!cfg) return;
 
-  // Mobile Menu Toggle
+  // Mobile Menu
   const menuToggle = document.getElementById("menuToggle");
   const navLinks = document.getElementById("navLinks");
   menuToggle?.addEventListener("click", () => {
     const isOpen = navLinks.classList.toggle("open");
     menuToggle.setAttribute("aria-expanded", String(isOpen));
   });
-
-  navLinks?.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", () => {
+  navLinks?.querySelectorAll("a").forEach((a) => {
+    a.addEventListener("click", () => {
       navLinks.classList.remove("open");
       menuToggle?.setAttribute("aria-expanded", "false");
     });
   });
 
-  // Render Hero Stats
+  // Hero Bento Stats
   const heroStats = document.getElementById("heroStats");
   if (heroStats) {
     heroStats.innerHTML = cfg.stats
       .map(
         (s) => `
-        <div class="stat-item">
+        <div class="stat-cell">
           <strong>${s.value}</strong>
           <span>${s.label}</span>
         </div>`
@@ -31,103 +30,175 @@
       .join("");
   }
 
-  // Render Videos
+  // Interactive Weekly Self-Study Routine
+  const SAMPLE_WEEK = {
+    mon: {
+      title: "Monday — Foundation & Vocab Kickoff",
+      tasks: [
+        { subj: "English", text: "30 Root Words + 20 OWS (Vocab Pro / BlackBook)" },
+        { subj: "GK / GS", text: "Biology: Cell & Tissues + 1 Fatman MCQ Quiz Video" },
+        { subj: "Quant", text: "Percentage Basics: 25 PYQ Drills (Tier 1)" },
+        { subj: "Reasoning", text: "Coding-Decoding: 20 Mixed Questions (15 min timer)" }
+      ]
+    },
+    tue: {
+      title: "Tuesday — Grammar & Polity Core",
+      tasks: [
+        { subj: "English", text: "Subject-Verb Agreement Rules + 25 Error Spotting" },
+        { subj: "GK / GS", text: "Polity Articles 1–51 + Topic-Wise MCQ Practice" },
+        { subj: "Quant", text: "Profit & Loss: 25 Questions + Formula Sheet" },
+        { subj: "Reading", text: "1 Editorial Passage + 5 Comprehension Questions" }
+      ]
+    },
+    wed: {
+      title: "Wednesday — Mid-Week Accuracy Check",
+      tasks: [
+        { subj: "English", text: "Idioms & Phrases (40) + Cloze Test (2 Sets)" },
+        { subj: "GK / GS", text: "Modern History Timeline + 30 PYQ Revision" },
+        { subj: "Quant", text: "Ratio & Proportion: 30 Speed Drills" },
+        { subj: "Mini Mock", text: "25-Question Sectional English Test + Analysis" }
+      ]
+    },
+    thu: {
+      title: "Thursday — High-Weightage GK & Geometry",
+      tasks: [
+        { subj: "English", text: "Active-Passive Voice + 20 PYQ Sentences" },
+        { subj: "GK / GS", text: "Static GK (Dances, Festivals, Awards) + Quiz" },
+        { subj: "Quant", text: "Geometry Triangles Theorems + 20 Questions" },
+        { subj: "Reasoning", text: "Number Series & Missing Number (25 Qs)" }
+      ]
+    },
+    fri: {
+      title: "Friday — Full PYQ & Weak-Topic Fix",
+      tasks: [
+        { subj: "English", text: "Para-jumbles (15 Sets) + Weekly Vocab Recall" },
+        { subj: "GK / GS", text: "Chemistry & Physics Most-Asked SSC Questions" },
+        { subj: "Quant", text: "Mixed Arithmetic Revision (25 Timed Qs)" },
+        { subj: "Mistake Log", text: "Update Error Notebook for Saturday Revision" }
+      ]
+    },
+    sat: {
+      title: "Saturday — Full Mock + Unscripted Review",
+      tasks: [
+        { subj: "Full Mock", text: "1 Full-Length SSC / RRB Mock (60 Mins)" },
+        { subj: "Analysis", text: "60-Min Deep Mock Analysis (Every Wrong/Skipped Q)" },
+        { subj: "Revision", text: "Revise All Mon–Fri Mistake Notebook Entries" },
+        { subj: "Study Vlog", text: "Reset Study Desk & Plan Next Week Targets" }
+      ]
+    }
+  };
+
+  let currentDay = "mon";
+  const checkedMap = {};
+  const plannerBoard = document.getElementById("plannerBoard");
+  const dayTabs = document.querySelectorAll(".day-pill");
+
+  function renderPlanner() {
+    const day = SAMPLE_WEEK[currentDay];
+    if (!day || !plannerBoard) return;
+
+    const doneCount = day.tasks.filter((_, i) => checkedMap[`${currentDay}-${i}`]).length;
+
+    plannerBoard.innerHTML = `
+      <div class="planner-top">
+        <h3>${day.title}</h3>
+        <span class="planner-progress">${doneCount}/${day.tasks.length} Completed</span>
+      </div>
+      <div class="task-list">
+        ${day.tasks
+          .map((t, idx) => {
+            const key = `${currentDay}-${idx}`;
+            const isDone = Boolean(checkedMap[key]);
+            return `
+              <label class="task-item ${isDone ? "done" : ""}">
+                <input type="checkbox" data-task-key="${key}" ${isDone ? "checked" : ""} />
+                <div>
+                  <span class="task-subj">${t.subj}</span>
+                  <span class="task-text">${t.text}</span>
+                </div>
+              </label>`;
+          })
+          .join("")}
+      </div>
+    `;
+
+    plannerBoard.querySelectorAll("input[data-task-key]").forEach((cb) => {
+      cb.addEventListener("change", () => {
+        checkedMap[cb.dataset.taskKey] = cb.checked;
+        renderPlanner();
+      });
+    });
+  }
+
+  dayTabs.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      dayTabs.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentDay = btn.dataset.day;
+      renderPlanner();
+    });
+  });
+
+  renderPlanner();
+
+  // Filterable Videos
+  const VIDEO_CAT_MAP = {
+    "SSC CGL 2027": "ssc",
+    "SSC CHSL 2026": "ssc",
+    "GK / GS": "ssc",
+    "RRB NTPC 2026": "railway",
+    "Book Review": "books",
+    Comparison: "books"
+  };
+
   const videoGrid = document.getElementById("videoGrid");
-  if (videoGrid) {
-    videoGrid.innerHTML = cfg.videos
+  const filterPills = document.querySelectorAll(".filter-pill");
+
+  function renderVideos(filterKey) {
+    if (!videoGrid) return;
+    const filtered = cfg.videos.filter(
+      (v) => filterKey === "all" || VIDEO_CAT_MAP[v.tag] === filterKey
+    );
+    videoGrid.innerHTML = filtered
       .map(
         (v) => `
         <a class="video-card" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">
           <div class="video-thumb">
             <img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="${v.title}" loading="lazy" />
-            <span class="video-duration">${v.duration}</span>
+            <span class="video-dur">${v.duration}</span>
           </div>
           <div class="video-body">
-            <span class="video-tag">${v.tag}</span>
+            <span class="video-cat">${v.tag}</span>
             <h3>${v.title}</h3>
-            <div class="video-meta">${v.views} • Watch on YouTube ↗</div>
+            <div class="video-foot">${v.views} • Watch on YouTube ↗</div>
           </div>
         </a>`
       )
       .join("");
   }
 
-  // Render Playlists
+  filterPills.forEach((pill) => {
+    pill.addEventListener("click", () => {
+      filterPills.forEach((p) => p.classList.remove("active"));
+      pill.classList.add("active");
+      renderVideos(pill.dataset.filter);
+    });
+  });
+  renderVideos("all");
+
+  // Playlists
   const playlistGrid = document.getElementById("playlistGrid");
   if (playlistGrid) {
     playlistGrid.innerHTML = cfg.playlists
       .map(
         (p) => `
-        <a class="playlist-item" href="${p.url}" target="_blank" rel="noopener">
+        <a class="playlist-card" href="${p.url}" target="_blank" rel="noopener">
           <strong>${p.title}</strong>
           <span>${p.meta} ↗</span>
         </a>`
       )
       .join("");
   }
-
-  // Track Switcher & Card
-  const trackCard = document.getElementById("trackCard");
-  const trackTabs = document.querySelectorAll(".track-tab");
-
-  function renderTrack(trackKey) {
-    const track = cfg.tracks[trackKey];
-    if (!track || !trackCard) return;
-
-    const ctaLabel = track.directJoinUrl ? "Join Free on Telegram" : "Join Target Series";
-    const secondaryPriceHtml =
-      track.launchPrice && track.launchPrice !== track.prePrice
-        ? track.prePrice === "Free"
-          ? `<span class="track-badge" style="margin:0">${track.launchPrice}</span>`
-          : `<span class="price-old">${track.launchPrice}</span>`
-        : "";
-
-    trackCard.innerHTML = `
-      <div>
-        <span class="track-badge">${track.badge}</span>
-        <h3>${track.title}</h3>
-        <p class="track-sub">${track.subtitle}</p>
-        <ul class="track-features">
-          ${track.features.map((f) => `<li>${f}</li>`).join("")}
-        </ul>
-      </div>
-      <div class="track-pricing-box">
-        <div class="price-row">
-          <span class="price-now">${track.prePrice}</span>
-          ${secondaryPriceHtml}
-        </div>
-        <p class="price-note">${track.priceNote}</p>
-        <div class="track-meta">
-          <div><span>Duration</span><strong>${track.duration}</strong></div>
-          <div><span>Starts</span><strong>${track.startDate}</strong></div>
-          <div><span>Community</span><strong>Private / Telegram</strong></div>
-        </div>
-        <button class="btn btn-pink btn-full" id="joinTrackBtn">${ctaLabel}</button>
-      </div>
-    `;
-
-    document.getElementById("joinTrackBtn")?.addEventListener("click", () => {
-      if (track.directJoinUrl) {
-        window.open(track.directJoinUrl, "_blank", "noopener");
-      } else {
-        openPrePaymentModal(track);
-      }
-    });
-  }
-
-  trackTabs.forEach((tab) => {
-    tab.addEventListener("click", () => {
-      trackTabs.forEach((t) => {
-        t.classList.remove("active");
-        t.setAttribute("aria-selected", "false");
-      });
-      tab.classList.add("active");
-      tab.setAttribute("aria-selected", "true");
-      renderTrack(tab.dataset.track);
-    });
-  });
-
-  renderTrack("ssc");
 
   // Modal System
   const modalBackdrop = document.getElementById("modalBackdrop");
@@ -155,89 +226,12 @@
     if (e.key === "Escape" && !modalBackdrop.hidden) closeModal();
   });
 
-  function openPrePaymentModal(track) {
-    const hasRazorpay = Boolean(track.razorpayUrl && track.razorpayUrl.trim());
-    const actionText = hasRazorpay
-      ? "Proceed to Payment"
-      : "Request Seat on Telegram (@Dm_unscripted)";
-
-    openModal(
-      "Before You Join — Quick Checklist",
-      `
-      <p><strong>${track.title}</strong> • <strong>${track.prePrice}</strong> (${track.duration})</p>
-      <ol class="modal-steps">
-        <li>Make sure <strong>Telegram</strong> is installed and logged in on your device.</li>
-        <li>After payment, wait <strong>1–2 minutes</strong> without pressing Back for automatic Telegram redirect.</li>
-        <li>If redirect fails, send your payment screenshot to <a href="mailto:${cfg.brand.email}"><strong>${cfg.brand.email}</strong></a> or via <a href="${cfg.brand.telegramMain}" target="_blank" rel="noopener"><strong>@Dm_unscripted</strong></a>.</li>
-      </ol>
-      <div class="check-group">
-        <label class="check-label">
-          <input type="checkbox" id="chkInstructions" />
-          <span>I have read the Telegram &amp; redirect instructions above.</span>
-        </label>
-        <label class="check-label">
-          <input type="checkbox" id="chkPolicy" />
-          <span>I agree to the Terms &amp; Conditions, Refund Policy, and Disclaimer.</span>
-        </label>
-      </div>
-      <button class="btn btn-pink btn-full" id="proceedEnrollBtn" disabled>${actionText}</button>
-      `
-    );
-
-    const chk1 = document.getElementById("chkInstructions");
-    const chk2 = document.getElementById("chkPolicy");
-    const proceedBtn = document.getElementById("proceedEnrollBtn");
-
-    function syncBtn() {
-      proceedBtn.disabled = !(chk1.checked && chk2.checked);
-    }
-
-    chk1.addEventListener("change", syncBtn);
-    chk2.addEventListener("change", syncBtn);
-
-    proceedBtn.addEventListener("click", () => {
-      const targetUrl = hasRazorpay ? track.razorpayUrl : cfg.brand.telegramMain;
-      window.open(targetUrl, "_blank", "noopener");
-      closeModal();
-    });
-  }
-
-  document.getElementById("openHowToJoin")?.addEventListener("click", () => {
-    openModal(
-      "How to Join a Target Series",
-      `
-      <ol class="modal-steps">
-        <li>Choose your exam track (<strong>SSC Exams</strong> or <strong>Railway Exams</strong>).</li>
-        <li>Review the syllabus coverage, duration, and inclusions on the card.</li>
-        <li>Click <strong>Join Target Series</strong> and confirm the pre-payment checklist.</li>
-        <li>Complete checkout (once Razorpay is live) or register via <a href="${cfg.brand.telegramMain}" target="_blank" rel="noopener"><strong>@Dm_unscripted</strong></a>.</li>
-        <li>Wait 1–2 minutes after payment for automatic Telegram group entry.</li>
-        <li>For any issue, email <a href="mailto:${cfg.brand.email}"><strong>${cfg.brand.email}</strong></a>.</li>
-      </ol>
-      `
-    );
-  });
-
-  // Policy Modals
-  const POLICIES = {
-    terms: {
-      title: "Terms & Conditions",
-      body: `<p>All Target Series schedules, curated booklists, and mentorship notes are for personal exam preparation only. Sharing paid group invites or redistributing private materials is strictly prohibited and may result in removal without refund.</p>`
-    },
-    refund: {
-      title: "Refund Policy",
-      body: `<p>Because digital study schedules and private Telegram community access are granted immediately upon enrollment, fees are generally non-refundable once group access is provided. Duplicate payment errors are resolved within 5–7 business days after emailing ${cfg.brand.email}.</p>`
-    },
-    disclaimer: {
-      title: "Disclaimer",
-      body: `<p>Deepali Mundhe Unscripted provides structured guidance, study targets, and strategy based on aspirant experience. Selection in SSC or Railway examinations depends on individual effort and official exam performance.</p>`
-    }
-  };
-
   document.querySelectorAll("[data-policy]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const p = POLICIES[btn.dataset.policy];
-      if (p) openModal(p.title, p.body);
+      openModal(
+        "Disclaimer",
+        `<p>Deepali Mundhe Unscripted shares personal aspirant routines, book reviews, and study strategies for SSC and Railway examinations. Results depend on individual effort and official exam performance.</p>`
+      );
     });
   });
 
@@ -266,4 +260,45 @@
     formStatus.textContent = `Opening email draft to ${cfg.brand.email}...`;
     window.location.href = `mailto:${cfg.brand.email}?subject=${subject}&body=${body}`;
   });
+
+  // 3D Tilt & Specular Glare on Cards (Desktop Pointer)
+  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!prefersReduced) {
+    function attach3DTilt(el) {
+      el.addEventListener("pointermove", (e) => {
+        if (e.pointerType !== "mouse") return;
+        const rect = el.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width;
+        const y = (e.clientY - rect.top) / rect.height;
+        const rx = (0.5 - y) * 10;
+        const ry = (x - 0.5) * 12;
+        el.style.setProperty("--mx", `${(x * 100).toFixed(1)}%`);
+        el.style.setProperty("--my", `${(y * 100).toFixed(1)}%`);
+        el.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-4px)`;
+      });
+      el.addEventListener("pointerleave", () => {
+        el.style.transform = "";
+      });
+    }
+
+    document.querySelectorAll(".bento-card, .book-card, .video-card").forEach(attach3DTilt);
+
+    // Scroll Reveal 3D
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("in-view");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+
+    document.querySelectorAll(".planner-board, .book-card, .playlist-bar, .contact-form").forEach((el) => {
+      el.classList.add("reveal-3d");
+      observer.observe(el);
+    });
+  }
 })();
